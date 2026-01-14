@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="profile.css"> 
+    <style>
+        /* --- SEARCH PAGE CSS --- */
+        
+        /* 1. Main Content Area */
+        .search-page-main {
+            flex: 1;
+            padding: 30px;
+            background-color: #141414; /* Match your theme bg */
+            min-height: 100vh;
+        }
+
+        /* 2. Layout Container (Results + Filter) */
+        .search-layout { 
+            display: flex; 
+            gap: 30px; 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            align-items: flex-start;
+        }
+
+        /* 3. Results Column (Left side) */
+        .results-column { 
+            flex: 1; /* Grow to fill space */
+            min-width: 0; /* Prevents overflow bugs */
+        }
+
+        /* 4. Filter Column (Right side) - FIXED & SMALLER */
+        .filter-column { 
+            width: 220px; /* Fixed width: Small and compact */
+            flex-shrink: 0; /* Prevent it from getting squished */
+            background: #1f1f1f; 
+            padding: 20px; 
+            border-radius: 8px; 
+            border: 1px solid #333;
+            
+            /* Sticky Positioning */
+            position: sticky;
+            top: 20px; 
+            align-self: flex-start;
+        }
+
+        /* 5. The Grid (Forces 3 columns) */
+        .results-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); /* Exactly 3 columns */
+            gap: 20px; 
+        }
+
+        /* Responsive: Tablet (2 columns) */
+        @media (max-width: 1100px) {
+            .results-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        /* Responsive: Mobile (Stack everything) */
+        @media (max-width: 768px) {
+            .search-layout { flex-direction: column-reverse; }
+            .filter-column { width: 100%; position: static; }
+            .results-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Card Styles */
+        .movie-card.vertical {
+            display: flex;
+            flex-direction: column;
+            background: #1f1f1f;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+        .movie-card.vertical:hover { transform: translateY(-5px); border: 1px solid #444; }
+        .movie-card.vertical img { width: 100%; height: 280px; object-fit: cover; }
+        .card-content { padding: 12px; }
+        
+        /* Filter Inputs */
+        .filter-group { margin-bottom: 15px; }
+        .filter-group label { display: block; margin-bottom: 5px; color: #ccc; font-size: 0.85rem;}
+        .filter-group select { width: 100%; padding: 8px; background: #121212; border: 1px solid #444; color: white; border-radius: 4px; font-size: 0.9rem;}
+        
+        .apply-btn { 
+            width: 100%; padding: 10px; background: white; 
+            border: none; color: black; cursor: pointer; 
+            font-weight: bold; border-radius: 4px; margin-top: 10px;
+        }
+        .apply-btn:hover { background: #e50914; color: white; }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="header-left">
+            <div class="logo" onclick="window.location.href='index.html'" style="cursor:pointer">MOVIEGEEK</div>
+            
+            <div class="search-bar">
+                <input type="text" id="headerSearch" placeholder="Search movies...">
+                <button onclick="runSearch()"><i class="fas fa-search"></i></button>
+            </div>
+        </div>
+        <div class="header-right">
+            <a href="wishlist.html" class="wishlist-link"><i class="fas fa-star"></i> My Wishlists</a>
+            <a href="auth.html" class="logout-btn">Logout</a>
+        </div>
+    </header>
+
+    <div class="main-container-wrapper">
+        <div class="main-container">
+            
+            <aside class="sidebar">
+                <nav>
+                    <ul>
+                        <li><a href="index.html">HOME</a></li>
+                        <li><a href="profile.html">PROFILE</a></li>
+                        <li><a href="about.html">ABOUT US</a></li>
+                        <li><a href="wishlist.html">YOUR WISHLIST</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <main class="search-page-main">
+                <div class="search-layout">
+                    
+                    <div class="results-column">
+                        <h1 id="page-title" style="margin-bottom: 20px; font-size: 2rem; color: white;">All Movies</h1>
+                        <div id="results-grid" class="results-grid">
+                            </div>
+                    </div>
+
+                    <aside class="filter-column">
+                        <h3 style="margin-bottom: 15px; border-bottom: 1px solid #444; padding-bottom: 10px; color: white; font-size: 1.1rem;">Filters</h3>
+                        
+                        <div class="filter-group">
+                            <label>Genre</label>
+                            <select id="genreFilter">
+                                <option value="All">All Genres</option>
+                                <option value="Action">Action</option>
+                                <option value="Animation">Animation</option>
+                                <option value="Sci-Fi">Sci-Fi</option>
+                                <option value="Horror">Horror</option>
+                                <option value="Romance">Romance</option>
+                                <option value="Comedy">Comedy</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label>Rating</label>
+                            <select id="ratingFilter">
+                                <option value="0">All Ratings</option>
+                                <option value="9">9+ Stars</option>
+                                <option value="8">8+ Stars</option>
+                                <option value="7">7+ Stars</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label>Year</label>
+                            <select id="yearFilter">
+                                <option value="All">All Years</option>
+                                <option value="2023">2023</option>
+                                <option value="2010">2010</option>
+                            </select>
+                        </div>
+
+                        <button class="apply-btn" onclick="applyPageFilters()">Apply</button>
+                    </aside>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="movies.js"></script>
+    <script src="search.js"></script>
+    <script>
+        // --- ENTER KEY FIX ---
+        const searchInput = document.getElementById('headerSearch');
+        searchInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                runSearch(); // Runs the search
+            }
+        });
+
+        // Search Function
+        function runSearch() {
+            const query = searchInput.value;
+            window.location.href = `search.html?query=${encodeURIComponent(query)}`;
+        }
+
+        // Filter Function
+        function applyPageFilters() {
+            const genre = document.getElementById('genreFilter').value;
+            const rating = document.getElementById('ratingFilter').value;
+            const year = document.getElementById('yearFilter').value;
+            window.location.href = `search.html?genre=${genre}&rating=${rating}&year=${year}`;
+        }
+    </script>
+
+    <footer class="main-footer">
+        <div class="footer-top">
+            <div class="logo footer-logo">MOVIEGEEK</div>
+            <ul class="footer-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">Contact</a></li>
+            </ul>
+            <div class="social-icons">
+                <a href="https://www.instagram.com"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.facebook.com"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://x.com"><i class="fab fa-twitter"></i></a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 MOVIEGEEK - Group 7. All rights reserved.</p>
+            <ul class="footer-legal">
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+            </ul>
+        </div>
+    </footer>
+</body>
+</html>

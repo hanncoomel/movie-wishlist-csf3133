@@ -1,0 +1,120 @@
+.details-grid { display: grid; grid-template-columns: 300px 1fr; gap: 40px; }
+.poster-section img { width: 100%; border-radius: 12px; }
+.info-section h1 { font-size: 3rem; margin-bottom: 10px; color: white; }
+.synopsis-box { background: #1a1a1a; padding: 25px; border-left: 4px solid #e50914; margin: 20px 0; color: #ccc; }
+.cast-grid { display: flex; gap: 20px; overflow-x: auto; }
+.cast-card { text-align: center; cursor: pointer; min-width: 100px; }
+
+/* details.css */
+
+.cast-img {
+    width: 80px;
+    height: 80px;       /* Targeted height */
+    min-height: 80px;   /* FORCE: Prevents squishing */
+    min-width: 80px;    /* FORCE: Prevents narrowing */
+    
+    border-radius: 50%; /* Makes it a circle */
+    object-fit: cover;  /* Crops the image perfectly inside the circle */
+    
+    margin-bottom: 10px;
+    border: 2px solid #333;
+    transition: 0.3s;
+    
+    /* Ensures it centers perfectly in the card */
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.cast-card {
+    min-width: 100px;
+    text-align: center;
+    cursor: pointer;
+    flex-shrink: 0; /* Prevents the card itself from getting squished */
+}.cast-card:hover .cast-img { border-color: #f5c518; }
+.btn-wishlist { padding: 12px 25px; background: #333; color: white; border: 1px solid #555; cursor: pointer; }
+.btn-wishlist:hover { background: #e50914; }
+
+/* --- REVIEW SECTION STYLES --- */
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #333;
+    padding-bottom: 10px;
+}
+
+/* The form to write a review (Hidden by default) */
+.review-form-container {
+    background: #252525;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 1px solid #444;
+    display: none; /* JS will toggle this */
+}
+
+.review-input {
+    width: 100%;
+    background: #121212;
+    border: 1px solid #444;
+    color: white;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    font-family: 'Roboto', sans-serif;
+}
+
+/* Individual Review Card */
+.review-item {
+    background: #1f1f1f;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    border-left: 3px solid #e50914; /* Red accent line */
+}
+
+.review-user {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.review-name {
+    font-weight: bold;
+    color: white;
+}
+
+.review-date {
+    color: #666;
+    font-size: 0.8rem;
+}
+
+.review-rating {
+    color: #f5c518; /* Gold Star Color */
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+}
+
+.review-text {
+    color: #ccc;
+    line-height: 1.5;
+    font-size: 0.95rem;
+}
+
+/* Button to open the form */
+.btn-toggle-review {
+    background: transparent;
+    border: 1px solid #ccc;
+    color: white;
+    padding: 5px 15px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border-radius: 20px;
+}
+.btn-toggle-review:hover {
+    background: white;
+    color: black;
+}

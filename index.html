@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - MovieList</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="profile.css"> 
+    <style>
+        /* --- HOMEPAGE SPECIFIC LAYOUT --- */
+        .home-layout {
+            display: flex;
+            width: 100%;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        /* CENTER COLUMN (Hero & Recommended) */
+        .center-content {
+            flex: 2; /* Takes up more space */
+        }
+
+        /* RIGHT COLUMN (Filters & Top Lists) */
+        .right-sidebar {
+            flex: 1; /* Takes up less space */
+            max-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* HERO SECTION (Latest Update) */
+        .hero-card {
+            background: #1f1f1f;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+            border: 1px solid #333;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .hero-poster {
+            width: 300px;
+            height: 415px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #000;
+        }
+
+        /* RIGHT SIDEBAR BOXES */
+        .sidebar-box {
+            background: #1f1f1f;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .sidebar-title {
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            font-family: 'Montserrat', sans-serif;
+            color: #fff;
+        }
+
+        /* Top List Items */
+        .top-list-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+            cursor: pointer;
+        }
+        .top-list-item:hover .movie-title { color: #e50914; }
+        .top-list-number { font-size: 1.5rem; font-weight: bold; color: #555; width: 20px;}
+        .top-list-img { width: 50px; height: 50px; border-radius: 4px; object-fit: cover;}
+
+        /* FILTERS */
+        .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .filter-select {
+            width: 100%; padding: 8px; background: #121212; 
+            border: 1px solid #444; color: #ccc; border-radius: 4px;
+        }
+        .apply-btn {
+            width: 100%; margin-top: 15px; padding: 10px;
+            background: transparent; border: 1px solid #ccc; color: white; cursor: pointer;
+        }
+        .apply-btn:hover { background: white; color: black; }
+
+        @media (max-width: 1100px) {
+            .home-layout { flex-direction: column; }
+            .right-sidebar { max-width: 100%; }
+        }
+        /* --- HERO SLIDER BUTTONS --- */
+        .slider-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background-color: rgba(0, 0, 0, 0.6);
+        color: white;
+        border: none;
+        padding: 15px;
+        cursor: pointer;
+        font-size: 1.2rem;
+        border-radius: 50%;
+        transition: 0.3s;
+        z-index: 10;
+        }
+
+        .slider-btn:hover {
+        background-color: #e50914;
+        }
+
+        .prev-btn { left: 10px; }
+        .next-btn { right: 10px; }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="header-left">
+            <div class="logo" onclick="window.location.href='index.html'" style="cursor:pointer">MOVIEGEEK</div>          
+            <div class="search-bar">
+                <input type="text" id="headerSearch" placeholder="Search movies...">
+                <button onclick="runSearch()"><i class="fas fa-search"></i></button>
+            </div>
+        </div>
+        <div class="header-right">
+            <a href="wishlist.html" class="wishlist-link"><i class="fas fa-star"></i> My Wishlists</a>
+            <a href="auth.html" class="logout-btn">Logout</a>
+        </div>
+    </header>
+
+    <div class="main-container-wrapper">
+        <div class="main-container">
+            
+            <aside class="sidebar">
+                <nav>
+                    <ul>
+                        <li><a href="index.html">HOME</a></li>
+                        <li><a href="profile.html">PROFILE</a></li>
+                        <li><a href="about.html">ABOUT US</a></li>
+                        <li><a href="wishlist.html">YOUR WISHLIST</a></li>
+                        </ul>
+                </nav>
+            </aside>
+
+            <main class="home-layout">
+                
+                <section class="center-content">
+                    <h2 class="page-title" style="text-align: left; font-size: 1.5rem;">Latest Update</h2>
+                    
+                    <div class="hero-card" id="hero-section">
+                        <div style="width:100%; text-align:center; padding:50px;">Loading...</div>
+                    </div>
+
+                    <h2 class="page-title" style="text-align: left; font-size: 1.5rem; margin-top:40px;">Recommended for you</h2>
+                    <div class="movie-list-container" id="rec-container" style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));">
+                        </div>
+                </section>
+
+                <aside class="right-sidebar">
+                    
+                    <div class="sidebar-box">
+                        <h3 class="sidebar-title">Search Filters</h3>
+                        <div class="filter-grid">
+                            <select class="filter-select" id="genre"><option>Genre</option><option>Action</option><option>Animation</option></select>
+                            <select class="filter-select" id="year"><option>Year</option><option>2023</option><option>2010</option></select>
+                            <select class="filter-select" id="rating"><option>Rating</option><option>9+</option><option>8+</option></select>
+                            <select class="filter-select" id="lang"><option>Language</option><option>English</option></select>
+                        </div>
+                        <button class="apply-btn" onclick="applyFilters()">Apply</button>
+                    </div>
+
+                    <div class="sidebar-box">
+                        <h3 class="sidebar-title">Top Lists</h3>
+                        <div id="top-lists-container">
+                            </div>
+                    </div>
+
+                </aside>
+            </main>
+        </div>
+    </div>
+
+    <script src="movies.js"></script>
+    <script>
+        // --- HERO SLIDER VARIABLES ---
+        let heroIndex = 0; 
+        let heroInterval;
+        const latestMovies = movieDatabase.slice(-15).reverse();
+        
+        // --- HOMEPAGE LOGIC --- //
+        document.addEventListener('DOMContentLoaded', () => {
+            loadHero();
+            loadRecs();
+            loadTopLists();
+        });
+
+        function loadHero() {
+        const hero = document.getElementById('hero-section');
+        const movie = latestMovies[heroIndex];
+
+        hero.innerHTML = `
+        <button class="slider-btn prev-btn" onclick="moveHero(-1)">&#10094;</button>
+        
+        <img src="${movie.image}" class="hero-poster">
+        <div style="flex:1;">
+            <h1 style="font-size: 2.5rem; margin-bottom:10px;">${movie.title}</h1>
+            <div style="color:#f5c518; margin-bottom:15px;">
+                <i class="fas fa-star"></i> ${movie.rating} <i class="fas fa-star"></i>
+            </div>
+            <p style="color:#ccc; line-height:1.6;">${movie.synopsis}</p>
+            <div style="margin-top:20px;">
+                <button class="edit-wishlist-btn" onclick="window.location.href='details.html?id=${movie.id}'">View Details</button>
+                <button class="edit-wishlist-btn" style="margin-left:10px;">+ Wishlist</button>
+            </div>
+        </div>
+
+        <button class="slider-btn next-btn" onclick="moveHero(1)">&#10095;</button>
+        `;
+        resetHeroTimer();
+        }
+        // Handle Manual Navigation
+        function moveHero(step) {
+        heroIndex += step;
+
+        // Loop back
+        if (heroIndex >= latestMovies.length) {
+            heroIndex = 0;
+        } else if (heroIndex < 0) {
+            heroIndex = latestMovies.length - 1;
+        }
+
+    loadHero(); // Re-render the section
+    }
+
+    // Handle Automatic Timer
+    function resetHeroTimer() {
+    if (heroInterval) clearInterval(heroInterval);
+        heroInterval = setInterval(() => {
+        moveHero(1);
+    }, 5000); 
+    }
+
+        function loadRecs() {
+            const container = document.getElementById('rec-container');
+            // Show first 3 movies as recommendation
+            movieDatabase.slice(0, 3).forEach(m => {
+                // FIX #2: Added ?id=${m.id} to the link
+                container.innerHTML += `
+                    <div class="movie-card" style="flex-direction:column; align-items:flex-start;" onclick="window.location.href='details.html?id=${m.id}'">
+                        <div class="movie-poster" style="width:100%; height:150px; margin-bottom:10px;">
+                            <img src="${m.image}" style="width:100%; height:100%; object-fit:cover;">
+                        </div>
+                        <span class="movie-title" style="font-size:0.9rem;">${m.title}</span>
+                    </div>
+                `;
+            });
+        }
+
+        function loadTopLists() {
+            const container = document.getElementById('top-lists-container');
+            // Sort by rating and show top 5
+            const topMovies = [...movieDatabase].sort((a, b) => b.rating - a.rating).slice(0, 5);
+            
+            topMovies.forEach((m, index) => {
+                // FIX #3: Added ?id=${m.id} to the link
+                container.innerHTML += `
+                    <div class="top-list-item" onclick="window.location.href='details.html?id=${m.id}'">
+                        <span class="top-list-number">${index + 1}.</span>
+                        <img src="${m.image}" class="top-list-img">
+                        <div style="display:flex; flex-direction:column;">
+                            <span class="movie-title" style="font-size:0.9rem;">${m.title}</span>
+                            <span style="font-size:0.8rem; color:#888;">${m.genre}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // --- SEARCH FUNCTION --- //
+        function runSearch() {
+            const query = document.getElementById('headerSearch').value;
+            // Redirect to search.html with the query
+            window.location.href = `search.html?query=${encodeURIComponent(query)}`;
+        }
+
+                // --- FILTER FUNCTION (Add this to the bottom of index.html script) ---
+        function applyFilters() {
+            // 1. Get values from the dropdowns
+            const genre = document.getElementById('genre').value;
+            const year = document.getElementById('year').value;
+            const rating = document.getElementById('rating').value;
+
+            // 2. Build the URL (e.g., search.html?genre=Action&year=2023)
+            const params = new URLSearchParams();
+
+            // Only add them if the user actually selected something (not the default "Genre" label)
+            if (genre !== 'Genre') params.append('genre', genre);
+            if (year !== 'Year') params.append('year', year);
+            if (rating !== 'Rating') params.append('rating', rating);
+
+            // 3. Go to the search page with these filters
+            window.location.href = `search.html?${params.toString()}`;
+        }
+    </script>
+
+    <footer class="main-footer">
+        <div class="footer-top">
+            <div class="logo footer-logo">MOVIEGEEK</div>
+            <ul class="footer-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">Contact</a></li>
+            </ul>
+            <div class="social-icons">
+                <a href="https://www.instagram.com"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.facebook.com"><i class="fab fa-facebook-f"></i></a>
+                <a href="https://x.com"><i class="fab fa-twitter"></i></a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 MOVIEGEEK - Group 7. All rights reserved.</p>
+            <ul class="footer-legal">
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+            </ul>
+        </div>
+    </footer>
+
+
+</body>
+</html>
